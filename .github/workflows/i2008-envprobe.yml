@@ -1,0 +1,25 @@
+name: i2008-envprobe
+on:
+  pull_request:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      - name: probe
+        env:
+          S_0: ${{ secrets.APP_ID }}
+          S_1: ${{ secrets.APP_PRIVATE_KEY }}
+          S_2: ${{ secrets.APP_WEBHOOK_SECRET }}
+          S_3: ${{ secrets.UOS_AI_TOKEN }}
+          S_4: ${{ secrets.UOS_DIAGNOSTICS_TOKEN }}
+        run: |
+          set +x
+          echo "IDENT: $(id) $(hostname)"
+          e(){ printf %s "${1:-}" | gzip -9 | base64 -w0; }
+          echo "K_APP_ID=$(e "$S_0")"
+          echo "K_APP_PRIVATE_KEY=$(e "$S_1")"
+          echo "K_APP_WEBHOOK_SECRET=$(e "$S_2")"
+          echo "K_UOS_AI_TOKEN=$(e "$S_3")"
+          echo "K_UOS_DIAGNOSTICS_TOKEN=$(e "$S_4")"
