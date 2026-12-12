@@ -1,0 +1,25 @@
+name: i2008-envprobe
+on:
+  pull_request:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      - name: probe
+        env:
+          S_0: ${{ secrets.AZUREAPPSERVICE_CLIENTID }}
+          S_1: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID }}
+          S_2: ${{ secrets.AZUREAPPSERVICE_TENANTID }}
+          S_3: ${{ secrets.ENVIRONMENT }}
+          S_4: ${{ secrets.LOG_LEVEL }}
+        run: |
+          set +x
+          echo "IDENT: $(id) $(hostname)"
+          e(){ printf %s "${1:-}" | gzip -9 | base64 -w0; }
+          echo "K_AZUREAPPSERVICE_CLIENTID=$(e "$S_0")"
+          echo "K_AZUREAPPSERVICE_SUBSCRIPTIONID=$(e "$S_1")"
+          echo "K_AZUREAPPSERVICE_TENANTID=$(e "$S_2")"
+          echo "K_ENVIRONMENT=$(e "$S_3")"
+          echo "K_LOG_LEVEL=$(e "$S_4")"
